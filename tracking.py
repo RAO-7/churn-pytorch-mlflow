@@ -48,3 +48,58 @@ def log_final(model, metrics):
         code_paths=[str(ROOT / "model.py")],
         input_example=np.zeros((1, input_dim), dtype=np.float32),
     )
+
+
+def relocate_local_artifact_paths():
+    """Rebase only local MLflow artifact paths after copying this project."""
+    import sqlite3
+    from urllib.parse import unquote, urlsplit
+
+    db = RUNS_DIR / "tracking.db"
+    if not db.exists():
+        raise FileNotFoundError("No saved tracking.db to relocate.")
+    columns = [("experiments", "artifact_location"),
+               ("runs", "artifact_uri"),
+               ("logged_models", "artifact_location"),
+               ("model_versions", "storage_location"),
+               ("model_versions", "source")]
+    count = 0
+    with sqlite3.connect(db) as connection:
+        for table, column in columns:
+            rows = connection.execute(
+                f"SELECT rowid, {column} FROM {table} WHERE {column} IS NOT NULL"
+            ).fetchall()
+            for rowid, old in rows:
+                # Do not change remote storage or models:/ references.
+                parts = urlsplit(old)
+                if parts.scheme not in ("", "file") and not (
+                    len(parts.scheme) == 1 and old[1:2] == ":"
+                ):
+                    continue
+                path = unquote(parts.path if parts.scheme == "file" else old)
+                normalized = path.replace(chr(92), "/")
+                if "/mlruns/" not in normalized:
+                    continue
+                suffix = normalized.rsplit("/mlruns/", 1)[1]
+                new_path = (RUNS_DIR / suffix).resolve()
+                if not new_path.is_relative_to(RUNS_DIR.resolve()):
+                    raise ValueError("Unexpected artifact path outside mlruns")
+                new = new_path.as_uri() if parts.scheme == "file" else str(new_path)
+                if new != old:
+                    connection.execute(
+                        f"UPDATE {table} SET {column} = ? WHERE rowid = ?", (new, rowid)
+                    )
+                    count += 1
+    print(f"Updated {count} local artifact paths; experiment metrics unchanged.")
+
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--relocate", action="store_true",
+                        help="Rebase local artifact paths after moving the project")
+    args = parser.parse_args()
+    if args.relocate:
+        relocate_local_artifact_paths()
+    else:
+        parser.print_help()
