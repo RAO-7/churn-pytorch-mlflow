@@ -109,10 +109,8 @@ measured results.
 - evaluate_test.py: locked test assessment and plots.
 - app.py: interactive Streamlit prediction using the saved model and preprocessor.
 
-Deployment: the Streamlit entrypoint is app.py; requirements.txt installs
-the dependencies. Deploying the fork requires a connected Streamlit account
-and a push of the reviewed files and saved artifacts. No public app has been
-deployed as part of the local verification.
+Deployment: [Live Streamlit app](https://rao-churn-pytorch.streamlit.app).
+The hosted entry point is app.py on the main branch, using requirements.txt.
 
 ## Verification status of this draft
 
@@ -124,7 +122,29 @@ sample prediction of 37.7% with no application exception. The held-out test
 evaluation guard correctly reused the recorded results instead of scoring twice.
 MLflow's local server health endpoint returned HTTP 200.
 
-MLflow UI screenshots should be captured on the viva laptop after opening
-the experiment and model registry; the cloud screenshot browser download was
-blocked. No screenshot, public deployment, or fresh laptop installation is
-claimed in this draft.
+Verified on Windows with Python 3.15: pip check reported no broken requirements,
+the local Streamlit app returned 37.7% for the same fictional customer as the
+public deployment, and MLflow showed 21 finished runs and model version 1 READY.
+The actual laptop UI screenshots are included below.
+
+![MLflow training runs](plots/mlflow_training_runs.png)
+
+![MLflow registered model version 1](plots/mlflow_model_registry.png)
+## Windows laptop setup (Python 3.15)
+
+For a laptop already using Python 3.15, run from the repository folder:
+
+    python -m venv .venv
+    .venv\Scripts\python.exe -m pip install -r requirements-py315.txt
+    .venv\Scripts\python.exe -m streamlit run app.py
+
+The Streamlit Community Cloud app continues to use the tested Python 3.12
+requirements in requirements.txt. Python 3.15 uses the separate pinned file.
+
+The original model weights and final held-out evaluation are unchanged.
+The preprocessor for scikit-learn 1.10.0 was re-fitted on the identical
+4,507 training rows. All 45 feature names/order and float32 transformations
+matched the original exactly on all 4,507 training and 1,127 validation rows
+(maximum absolute difference: 0.0). The app and data pipeline automatically
+select the appropriate fitted artifact for Python 3.15. No test labels were
+used in the compatibility check, and test metrics were not recomputed.

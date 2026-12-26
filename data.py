@@ -1,4 +1,5 @@
 """Load, split and preprocess the Telco churn dataset without leakage."""
+import sys
 from functools import lru_cache
 from pathlib import Path
 
@@ -15,7 +16,10 @@ from torch.utils.data import DataLoader, TensorDataset
 
 ROOT = Path(__file__).resolve().parent
 DATA_FILE = ROOT / "data" / "WA_Fn-UseC_-Telco-Customer-Churn.csv"
-PREPROCESSOR_FILE = ROOT / "models" / "preprocessor.joblib"
+PREPROCESSOR_FILE = ROOT / "models" / (
+    "preprocessor-py315.joblib" if sys.version_info[:2] == (3, 15)
+    else "preprocessor.joblib"
+)
 SEED = 42
 NUMERIC = ["SeniorCitizen", "tenure", "MonthlyCharges", "TotalCharges"]
 

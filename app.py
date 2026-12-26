@@ -6,11 +6,11 @@ import pandas as pd
 import streamlit as st
 import torch
 
+from data import PREPROCESSOR_FILE as PREPROCESSOR_PATH
 from model import ChurnNet
 
 ROOT = Path(__file__).resolve().parent
 MODEL_PATH = ROOT / "models" / "best_model.pt"
-PREPROCESSOR_PATH = ROOT / "models" / "preprocessor.joblib"
 
 
 @st.cache_resource
