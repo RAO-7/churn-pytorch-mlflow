@@ -113,3 +113,18 @@ Deployment: the Streamlit entrypoint is app.py; requirements.txt installs
 the dependencies. Deploying the fork requires a connected Streamlit account
 and a push of the reviewed files and saved artifacts. No public app has been
 deployed as part of the local verification.
+
+## Verification status of this draft
+
+The isolated run completed 20/20 Optuna trials and registered the final model.
+A fresh local clone using the same pinned test environment verified all 21
+finished runs, relocated local artifact references, reloaded the registered
+model and matched the saved checkpoint's output. The Streamlit form returned a
+sample prediction of 37.7% with no application exception. The held-out test
+evaluation guard correctly reused the recorded results instead of scoring twice.
+MLflow's local server health endpoint returned HTTP 200.
+
+MLflow UI screenshots should be captured on the viva laptop after opening
+the experiment and model registry; the cloud screenshot browser download was
+blocked. No screenshot, public deployment, or fresh laptop installation is
+claimed in this draft.
