@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# Test set stays locked (generated locally, never committed)
+data/X_test.csv
+data/y_test.csv
+# NOTE: mlruns/ is NOT ignored on purpose (needed to show MLflow in the viva)
